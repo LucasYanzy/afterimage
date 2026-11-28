@@ -4,7 +4,11 @@
 
 **看清压缩丢掉了什么，搜得到，找得回。**
 
-支持 Claude Code 和 Codex · 免费开源 · 不联网 · [English](README.md)
+支持 Claude Code 和 Codex · 免费开源 · 不联网
+
+[官网和演示](https://lucasyanzy.github.io/afterimage/) · [English](README.md) · [安装](#安装)
+
+<img src="docs/og.png" width="760" alt="Afterimage：看见并找回压缩丢掉的内容">
 
 </div>
 
@@ -39,7 +43,7 @@ claude plugin marketplace add LucasYanzy/afterimage
 claude plugin install afterimage@afterimage
 ```
 
-开一个新会话即可。之后的每次压缩都会被记录；当前对话里之前发生过的压缩，也能直接读取。
+开一个新会话，输入 `/afterimage`：会列出被压缩掉的内容（当前会话的，或你最近一次被压缩的会话）；`/afterimage 12-15` 找回这几轮，`/afterimage 关键词` 搜索。
 
 ### Codex
 

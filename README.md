@@ -4,7 +4,11 @@
 
 **See what compaction summarized away. Search it. Bring it back.**
 
-For Claude Code and Codex · Free and open source · No network · [中文说明](README.zh-CN.md)
+For Claude Code and Codex · Free and open source · No network
+
+[Website & demo](https://lucasyanzy.github.io/afterimage/) · [中文说明](README.zh-CN.md) · [Install](#install)
+
+<img src="docs/og.png" width="760" alt="Afterimage: see and restore what compaction dropped">
 
 </div>
 
@@ -39,7 +43,7 @@ claude plugin marketplace add LucasYanzy/afterimage
 claude plugin install afterimage@afterimage
 ```
 
-Open a new session. Afterimage starts working on the next compaction, and can already read earlier compactions in the conversation you're in.
+Open a new session and type `/afterimage`. It lists what compaction dropped (from this conversation, or your most recent compacted one), `/afterimage 12-15` restores turns and `/afterimage <words>` searches.
 
 ### Codex
 

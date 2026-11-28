@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterimage · Get back what compaction forgot</title>
+<meta name="description" content="Afterimage shows what Claude Code and Codex compaction summarized away, lets you search it, and brings the original turns back into the conversation. Free, open source, local only.">
+<meta property="og:title" content="Afterimage · Get back what compaction forgot">
+<meta property="og:description" content="See every compaction, search the turns it dropped, restore them word for word, and pin what must survive. For Claude Code and Codex.">
+<meta property="og:image" content="https://lucasyanzy.github.io/afterimage/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141320'/%3E%3Crect x='7' y='9' width='18' height='3' rx='1.5' fill='%23a596ff'/%3E%3Crect x='7' y='15' width='14' height='3' rx='1.5' fill='%23a596ff' opacity='.55'/%3E%3Crect x='7' y='21' width='10' height='3' rx='1.5' fill='%23a596ff' opacity='.25'/%3E%3C/svg%3E">
+<style>
+  :root { --bg: #0f0e17; --bg2: #16141f; --panel: #1d1b28; --panel2: #262335; --line: #34304a; --text: #f3f1fb; --dim: #bdb7d3; --muted: #8b85a6;
+    --accent: #a596ff; --accent2: #e7a2ff; --glow: rgba(165,150,255,.35); --font: "Inter", ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+  nav .wrap { display: flex; align-items: center; gap: 22px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; }
+  .mark { width: 24px; height: 24px; border-radius: 7px; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 0 16px var(--glow); }
+  nav .links { margin-left: auto; display: flex; gap: 20px; font-size: 14px; color: var(--dim); }
+  nav .links a { text-decoration: none; } nav .links a:hover { color: var(--text); }
+  .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--panel); }
+  .toggle button { border: 0; background: none; color: var(--dim); font: 500 12px var(--font); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  .toggle button[aria-pressed="true"] { background: var(--panel2); color: var(--text); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 12px; font: 650 15px var(--font); text-decoration: none; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; transition: transform .2s, box-shadow .3s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.primary { background: linear-gradient(135deg, #b6a9ff, #8c79ff); color: #120f22; border-color: transparent; box-shadow: 0 10px 40px var(--glow); }
+  .btn.small { padding: 5px 11px; font-size: 12px; border-radius: 8px; }
+  .hero { position: relative; padding: 90px 0 30px; text-align: center; }
+  .hero::before { content: ""; position: absolute; left: 50%; top: -200px; width: 1400px; height: 900px; transform: translateX(-50%); pointer-events: none;
+    background: radial-gradient(520px 320px at 32% 32%, rgba(165,150,255,.28), transparent 70%), radial-gradient(560px 340px at 70% 28%, rgba(231,162,255,.18), transparent 70%); }
+  .pill { position: relative; display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 5px 14px; background: color-mix(in srgb, var(--panel) 80%, transparent); }
+  h1 { position: relative; font-size: clamp(42px, 7vw, 84px); line-height: 1; letter-spacing: -.045em; margin: 24px auto 20px; font-weight: 780; }
+  h1 .ghost { position: relative; background: linear-gradient(100deg, #d8d1ff, var(--accent) 45%, var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h1 .ghost::after { content: attr(data-text); position: absolute; left: 6px; top: 6px; z-index: -1; color: transparent; -webkit-text-stroke: 1px rgba(165,150,255,.35); }
+  .lede { position: relative; max-width: 660px; margin: 0 auto; color: var(--dim); font-size: 19px; }
+  .cta { position: relative; display: flex; gap: 12px; justify-content: center; margin: 32px 0 14px; flex-wrap: wrap; }
+  .meta { position: relative; font-size: 13px; color: var(--muted); }
+  /* Demo */
+  .demo { position: relative; margin: 56px auto 0; max-width: 1000px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; text-align: left; }
+  .pane { border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(180deg, var(--panel), var(--bg2)); overflow: hidden; min-height: 470px; }
+  .pane-top { height: 40px; display: flex; align-items: center; gap: 7px; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+  .pane-top i { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
+  .pane-top b { margin-left: 8px; font-weight: 500; }
+  .chat { padding: 16px; display: flex; flex-direction: column; gap: 9px; font-size: 13.5px; }
+  .m { padding: 8px 12px; border-radius: 11px; max-width: 88%; transition: all .6s cubic-bezier(.2,.8,.2,1); }
+  .m.u { align-self: flex-end; background: var(--panel2); }
+  .m.a { color: var(--dim); padding-left: 0; }
+  .m.gone { opacity: 0; transform: translateY(-6px) scale(.98); max-height: 0; padding: 0 12px; margin: -9px 0 0; overflow: hidden; }
+  .summary { border: 1px dashed var(--line); color: var(--muted); border-radius: 11px; padding: 10px 12px; font-size: 12.5px; display: none; }
+  .summary.show { display: block; animation: rise .5s ease; }
+  .notice { display: none; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 11px; padding: 8px 12px; font-size: 12.5px; color: #d9d2ff; }
+  .notice.show { display: block; animation: rise .5s ease; }
+  .restored { display: none; border-left: 3px solid var(--accent); padding: 10px 12px; background: color-mix(in srgb, var(--accent) 18%, var(--panel)); border-radius: 0 10px 10px 0; font-size: 12.5px; color: var(--text); box-shadow: 0 8px 30px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .restored.show { display: block; animation: rise .5s ease; }
+  .restored code { font: 12px var(--mono); color: #ffd1a6; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .card { padding: 14px; }
+  .card .head { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+  .card .sub { color: var(--muted); font-size: 12.5px; margin: 2px 0 10px; }
+  .search { width: 100%; font: inherit; font-size: 13px; padding: 8px 11px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg2); color: var(--text); }
+  .turn { display: grid; grid-template-columns: 18px 36px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); font-size: 12.5px; transition: border-color .3s, box-shadow .3s, opacity .3s; }
+  .turn.hide { display: none; }
+  .turn.sel { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .turn .n { color: var(--muted); } .turn .p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .badge { font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: var(--panel2); color: var(--muted); }
+  .badge.err { color: #ffb38a; }
+  .box { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--muted); }
+  .turn.sel .box { background: var(--accent); border-color: var(--accent); }
+  .restore-btn { margin-top: 12px; width: 100%; padding: 9px; border: 0; border-radius: 10px; font: 650 13px var(--font); background: var(--panel2); color: var(--muted); }
+  .restore-btn.on { background: linear-gradient(135deg, #b6a9ff, #8c79ff); color: #120f22; }
+  .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 70px 0; }
+  .replay { position: absolute; right: 0; bottom: -40px; }
+  /* Sections */
+  section { padding: 110px 0 0; }
+  .eyebrow { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  h2 { font-size: clamp(32px, 4.4vw, 52px); letter-spacing: -.03em; line-height: 1.06; margin: 12px 0 14px; }
+  .sub2 { color: var(--dim); max-width: 660px; font-size: 17px; }
+  .issues { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; }
+  .issue { border: 1px solid var(--line); border-radius: 18px; padding: 22px; background: var(--panel); text-decoration: none; display: block; transition: transform .25s, border-color .25s; }
+  .issue:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .issue .votes { font-size: 36px; font-weight: 780; letter-spacing: -.03em; background: linear-gradient(135deg, #d8d1ff, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .issue .thumb { -webkit-text-fill-color: initial; font-size: 26px; }
+  .issue .repo { color: var(--muted); font: 12px var(--mono); }
+  .issue p { margin: 8px 0 0; color: var(--dim); font-size: 14.5px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; }
+  .f { border: 1px solid var(--line); border-radius: 18px; padding: 22px; background: var(--panel); }
+  .f .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #120f22; box-shadow: 0 8px 24px var(--glow); }
+  .f h3 { margin: 14px 0 6px; font-size: 17px; } .f p { margin: 0; color: var(--dim); font-size: 14.5px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; counter-reset: s; }
+  .step { border: 1px solid var(--line); border-radius: 18px; padding: 22px; background: var(--panel); }
+  .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #120f22; font-weight: 800; font-size: 14px; }
+  .step h3 { margin: 12px 0 6px; font-size: 17px; } .step p { color: var(--dim); font-size: 14px; margin: 0 0 12px; }
+  pre { position: relative; margin: 0; padding: 12px 64px 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font: 12.5px/1.6 var(--mono); white-space: pre-wrap; word-break: break-all; }
+  pre button { position: absolute; top: 7px; right: 7px; }
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); margin-top: 26px; }
+  .tabs button { border: 0; background: none; color: var(--dim); font: 600 14px var(--font); padding: 8px 18px; border-radius: 9px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--panel2); color: var(--text); }
+  .panel { display: none; } .panel.on { display: block; }
+  .say { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 30px; }
+  .say div { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--panel); font-size: 14.5px; }
+  .say small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  details { border-bottom: 1px solid var(--line); padding: 16px 0; } summary { cursor: pointer; font-weight: 650; } details p { color: var(--dim); margin: 10px 0 0; }
+  .final { text-align: center; padding: 130px 0 110px; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 13px; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  [data-lang="en"] [lang="zh"], [data-lang="zh"] [lang="en"] { display: none !important; }
+  @media (max-width: 900px) { .demo, .issues, .grid, .steps, .say { grid-template-columns: 1fr; } nav .links { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body data-lang="en">
+<nav><div class="wrap">
+  <a class="brand" href="#"><span class="mark"></span>Afterimage</a>
+  <div class="links"><a href="#demo"><span lang="en">Demo</span><span lang="zh">演示</span></a><a href="#why"><span lang="en">Why</span><span lang="zh">为什么</span></a><a href="#features"><span lang="en">Features</span><span lang="zh">功能</span></a><a href="#install"><span lang="en">Install</span><span lang="zh">安装</span></a><a href="https://github.com/LucasYanzy/afterimage">GitHub</a></div>
+  <div class="toggle"><button data-lang-set="en" aria-pressed="true">EN</button><button data-lang-set="zh" aria-pressed="false">中文</button></div>
+</div></nav>
+
+<header class="hero wrap">
+  <span class="pill"><span lang="en">For Claude Code and Codex · free & open source · local only</span><span lang="zh">支持 Claude Code 和 Codex · 免费开源 · 只在本地</span></span>
+  <h1><span lang="en">Compaction forgets.<br><span class="ghost" data-text="Afterimage remembers.">Afterimage remembers.</span></span><span lang="zh">压缩会忘，<br><span class="ghost" data-text="Afterimage 记得。">Afterimage 记得。</span></span></h1>
+  <p class="lede"><span lang="en">When a long conversation compacts, the details vanish into a summary: the exact error, the command, the decision you made an hour ago. Afterimage shows what was dropped, lets you search it, and brings the original turns back, word for word.</span><span lang="zh">长对话一压缩，细节就消失在摘要里：完整的报错、那条命令、一小时前定下的决定。Afterimage 让你看到丢了什么、能搜到，还能把原文一字不差地找回来。</span></p>
+  <div class="cta"><a class="btn primary" href="#install"><span lang="en">Install in a minute</span><span lang="zh">一分钟安装</span> →</a><a class="btn" href="https://github.com/LucasYanzy/afterimage">★ <span lang="en">Star on GitHub</span><span lang="zh">在 GitHub 上 Star</span></a></div>
+  <div class="meta">v0.2 · MIT · <span lang="en">No network · No model calls · Reads only</span><span lang="zh">不联网 · 不调用模型 · 只读不写</span></div>
+
+  <div class="demo" id="demo">
+    <div class="pane"><div class="pane-top"><i></i><i></i><i></i><b>Claude · Code</b></div>
+      <div class="chat" id="chat">
+        <div class="m u" data-old><span lang="en">Set up the database. Postgres 16, not SQLite.</span><span lang="zh">配置数据库，用 Postgres 16，不要 SQLite。</span></div>
+        <div class="m a" data-old><span lang="en">Done: schema and a migrations folder.</span><span lang="zh">完成：建好了表结构和迁移目录。</span></div>
+        <div class="m u" data-old><span lang="en">Run the migration</span><span lang="zh">跑一下迁移</span></div>
+        <div class="m a" data-old><span lang="en">It failed: <code>relation "users" already exists</code>. Fixed the duplicate.</span><span lang="zh">失败了：<code>relation "users" already exists</code>，已修复重复的迁移。</span></div>
+        <div class="m u" data-old><span lang="en">Now the login page</span><span lang="zh">接着做登录页</span></div>
+        <div class="summary" id="summary"><span lang="en">⟲ Conversation compacted. Summary: set up a database, ran migrations, started the login page…</span><span lang="zh">⟲ 对话已压缩。摘要：配置了数据库，跑了迁移，开始做登录页……</span></div>
+        <div class="notice" id="notice"><span lang="en">Afterimage: compaction just summarized 5 turns. Their originals are kept; type /afterimage to see or restore them.</span><span lang="zh">Afterimage：刚才的压缩总结掉了 5 轮，原文还在。输入 /afterimage 查看和找回。</span></div>
+        <div class="m u" id="ask" style="display:none"><span lang="en">What was that migration error again?</span><span lang="zh">之前那个迁移报错是什么来着？</span></div>
+        <div class="restored" id="restored"><span lang="en">Restored turn #4 verbatim:</span><span lang="zh">已原样找回第 4 轮：</span><br><code>ERROR: relation "users" already exists</code></div>
+      </div>
+    </div>
+    <div class="pane"><div class="pane-top"><b>/afterimage</b></div>
+      <div class="card" id="card">
+        <div class="empty" id="cardEmpty"><span lang="en">Waiting for a compaction…</span><span lang="zh">等待压缩发生……</span></div>
+        <div id="cardBody" style="display:none">
+          <div class="head"><span class="mark" style="width:16px;height:16px;border-radius:5px"></span>Afterimage</div>
+          <div class="sub"><span lang="en">1 compaction · 5 turns summarized, originals still on disk</span><span lang="zh">1 次压缩 · 5 轮被总结掉，原文仍在本地</span></div>
+          <input class="search" id="search" readonly>
+          <div class="turn" data-k="database postgres sqlite 数据库"><span class="box"></span><span class="n">#1</span><span class="p"><span lang="en">Set up the database. Postgres 16, not SQLite.</span><span lang="zh">配置数据库，用 Postgres 16，不要 SQLite。</span></span><span class="badge">2 tools</span></div>
+          <div class="turn" data-k="migration error 迁移 报错"><span class="box"></span><span class="n">#4</span><span class="p"><span lang="en">Run the migration</span><span lang="zh">跑一下迁移</span></span><span class="badge err">1 error</span></div>
+          <div class="turn" data-k="login 登录"><span class="box"></span><span class="n">#5</span><span class="p"><span lang="en">Now the login page</span><span lang="zh">接着做登录页</span></span><span class="badge">3 tools</span></div>
+          <button class="restore-btn" id="restoreBtn"><span lang="en">Restore selected</span><span lang="zh">找回选中的</span></button>
+        </div>
+      </div>
+    </div>
+    <button class="btn small replay" id="replay">↺ <span lang="en">Replay</span><span lang="zh">重播</span></button>
+  </div>
+</header>
+
+<section class="wrap" id="why">
+  <div class="eyebrow"><span lang="en">Why</span><span lang="zh">为什么</span></div>
+  <h2><span lang="en">Everyone has lost something to compaction.</span><span lang="zh">每个人都被压缩坑过。</span></h2>
+  <p class="sub2"><span lang="en">These requests are open in the official trackers. Neither app gives a way to see or restore what compaction dropped, yet both keep the original turns on your disk.</span><span lang="zh">这些请求在官方仓库里都还开着。两个应用都不能让你看到或找回被压缩掉的内容，可原文其实都还留在你的电脑上。</span></p>
+  <div class="issues">
+    <a class="issue" href="https://github.com/openai/codex/issues/4106"><div class="votes">129 <span class="thumb">👍</span></div><div class="repo">openai/codex #4106</div><p><span lang="en">Control over auto-compaction</span><span lang="zh">希望能控制自动压缩</span></p></a>
+    <a class="issue" href="https://github.com/anthropics/claude-code/issues/27242"><div class="votes">93 <span class="thumb">👍</span></div><div class="repo">anthropics/claude-code #27242</div><p><span lang="en">No way to review previous context after compaction</span><span lang="zh">压缩后没有办法回看之前的内容</span></p></a>
+    <a class="issue" href="https://github.com/anthropics/claude-code/issues/17428"><div class="votes">92 <span class="thumb">👍</span></div><div class="repo">anthropics/claude-code #17428</div><p><span lang="en">Enhanced /compact with selective restoration</span><span lang="zh">希望 /compact 能有选择地恢复</span></p></a>
+  </div>
+</section>
+
+<section class="wrap" id="features">
+  <div class="eyebrow"><span lang="en">Features</span><span lang="zh">功能</span></div>
+  <h2><span lang="en">A way back, built in.</span><span lang="zh">给对话加上一条回去的路。</span></h2>
+  <div class="grid">
+    <div class="f"><div class="ic">◷</div><h3><span lang="en">See every compaction</span><span lang="zh">看清每次压缩</span></h3><p><span lang="en">When it happened, tokens before and after, and a numbered list of the turns it summarized.</span><span lang="zh">什么时候发生、压缩前后多少 token，以及被总结掉的每一轮（带编号）。</span></p></div>
+    <div class="f"><div class="ic">⌕</div><h3><span lang="en">Search what was dropped</span><span lang="zh">搜索丢掉的内容</span></h3><p><span lang="en">Original messages, replies, errors and tool calls, searchable by a few words.</span><span lang="zh">原始提问、回复、报错和工具调用，几个关键词就能搜到。</span></p></div>
+    <div class="f"><div class="ic">↺</div><h3><span lang="en">Restore word for word</span><span lang="zh">一字不差地找回</span></h3><p><span lang="en">Chosen turns come back into the conversation, so the model works from the real text, not the summary.</span><span lang="zh">选中的轮次回到当前对话，模型照着原文工作，而不是照着摘要猜。</span></p></div>
+    <div class="f"><div class="ic">📌</div><h3><span lang="en">Pin what must survive</span><span lang="zh">钉住必须保留的</span></h3><p><span lang="en">Pins go to the compactor as must-keep notes and come back after every compaction.</span><span lang="zh">钉住的内容作为"必须保留"交给压缩，每次压缩后还会重新加回来。</span></p></div>
+    <div class="f"><div class="ic">!</div><h3><span lang="en">A heads-up after compacting</span><span lang="zh">压缩后主动提醒</span></h3><p><span lang="en">You see how many turns were summarized; the model learns it can look them up instead of guessing.</span><span lang="zh">你会看到总结掉了几轮；模型也知道可以去查原文，而不是瞎猜。</span></p></div>
+    <div class="f"><div class="ic">⇆</div><h3><span lang="en">Works from a new session</span><span lang="zh">新会话也能用</span></h3><p><span lang="en">Realized too late? /afterimage in a fresh session shows your most recent compacted conversation.</span><span lang="zh">事后才发现？在新会话输入 /afterimage，会显示你最近一次被压缩的会话。</span></p></div>
+  </div>
+  <div class="say">
+    <div>/afterimage<small><span lang="en">see what was dropped</span><span lang="zh">看看丢了什么</span></small></div>
+    <div>/afterimage 12-15<small><span lang="en">restore those turns</span><span lang="zh">找回这几轮</span></small></div>
+    <div>/afterimage migration error<small><span lang="en">search</span><span lang="zh">搜索</span></small></div>
+    <div><span lang="en">"Pin: never commit .env"</span><span lang="zh">"钉住：永远不要提交 .env"</span><small><span lang="en">or just ask in plain words</span><span lang="zh">也可以直接用大白话</span></small></div>
+  </div>
+</section>
+
+<section class="wrap" id="install">
+  <div class="eyebrow"><span lang="en">Install</span><span lang="zh">安装</span></div>
+  <h2><span lang="en">Up and running in a minute.</span><span lang="zh">一分钟装好。</span></h2>
+  <p class="sub2"><span lang="en">Needs Node.js 18 or newer.</span><span lang="zh">需要 Node.js 18 或更新版本。</span></p>
+  <div class="tabs"><button data-tab="claude" aria-selected="true">Claude Code</button><button data-tab="codex" aria-selected="false">Codex</button></div>
+  <div class="panel on" data-panel="claude"><div class="steps">
+    <div class="step"><h3><span lang="en">Add the marketplace</span><span lang="zh">添加插件市场</span></h3><p><span lang="en">In a terminal.</span><span lang="zh">在终端里运行。</span></p><pre>claude plugin marketplace add LucasYanzy/afterimage<button class="btn small" data-copy>Copy</button></pre></div>
+    <div class="step"><h3><span lang="en">Install</span><span lang="zh">安装</span></h3><p><span lang="en">For your user, in every project.</span><span lang="zh">按用户安装，所有项目通用。</span></p><pre>claude plugin install afterimage@afterimage<button class="btn small" data-copy>Copy</button></pre></div>
+    <div class="step"><h3><span lang="en">Open a new session</span><span lang="zh">开一个新会话</span></h3><p><span lang="en">Then type:</span><span lang="zh">然后输入：</span></p><pre>/afterimage<button class="btn small" data-copy>Copy</button></pre></div>
+  </div></div>
+  <div class="panel" data-panel="codex"><div class="steps">
+    <div class="step"><h3><span lang="en">Get Afterimage</span><span lang="zh">下载 Afterimage</span></h3><p><span lang="en">Clone it somewhere you'll keep it.</span><span lang="zh">克隆到一个固定位置。</span></p><pre>git clone https://github.com/LucasYanzy/afterimage.git<button class="btn small" data-copy>Copy</button></pre></div>
+    <div class="step"><h3><span lang="en">Register it</span><span lang="zh">登记插件</span></h3><p><span lang="en">From the folder holding the clone.</span><span lang="zh">在克隆所在的文件夹运行。</span></p><pre>codex plugin marketplace add "$PWD/afterimage"<button class="btn small" data-copy>Copy</button></pre></div>
+    <div class="step"><h3><span lang="en">Install and ask</span><span lang="zh">安装并提问</span></h3><p><span lang="en">Codex → Plugins → Afterimage → Install, then ask:</span><span lang="zh">Codex → Plugins → Afterimage → 安装，然后问：</span></p><pre lang="en">What did compaction drop?<button class="btn small" data-copy>Copy</button></pre><pre lang="zh">压缩丢了什么？<button class="btn small" data-copy>Copy</button></pre></div>
+  </div></div>
+</section>
+
+<section class="wrap">
+  <div class="eyebrow">FAQ</div>
+  <h2><span lang="en">Questions</span><span lang="zh">常见问题</span></h2>
+  <details><summary><span lang="en">Where does it get the original text?</span><span lang="zh">原文从哪来？</span></summary><p><span lang="en">From the transcripts your app already writes: ~/.claude/projects for Claude Code, ~/.codex/sessions for Codex. Both keep messages from before a compaction. Afterimage only reads them.</span><span lang="zh">来自应用本来就会写的会话记录：Claude Code 在 ~/.claude/projects，Codex 在 ~/.codex/sessions。两者都保留了压缩前的消息，Afterimage 只读取，不修改。</span></p></details>
+  <details><summary><span lang="en">Does it send my conversations anywhere?</span><span lang="zh">会把对话发到别处吗？</span></summary><p><span lang="en">No. No network requests, no model calls, no API keys. Restored text goes only into the conversation you're in.</span><span lang="zh">不会。不联网、不调用模型、不需要密钥。找回的原文只会放进你当前的对话。</span></p></details>
+  <details><summary><span lang="en">I don't see a card, only text.</span><span lang="zh">只看到文字，没有卡片？</span></summary><p><span lang="en">Cards appear in the Claude desktop app in a session started after installing. Everything also works as plain text: /afterimage lists the dropped turns and /afterimage 3-5 restores them.</span><span lang="zh">卡片需要在安装之后新开的 Claude 桌面版会话里才会出现。所有功能也都能用纯文字完成：/afterimage 列出丢掉的轮次，/afterimage 3-5 就能找回。</span></p></details>
+  <details><summary><span lang="en">What if I deleted the session?</span><span lang="zh">如果我删了会话呢？</span></summary><p><span lang="en">Then its turns are gone. Afterimage can only bring back what the app kept on disk.</span><span lang="zh">那部分就没了。Afterimage 只能找回应用留在本地的内容。</span></p></details>
+</section>
+
+<section class="final wrap">
+  <h2><span lang="en">Never lose a decision to a summary again.</span><span lang="zh">别再让决定消失在摘要里。</span></h2>
+  <div class="cta"><a class="btn primary" href="#install"><span lang="en">Install Afterimage</span><span lang="zh">安装 Afterimage</span> →</a><a class="btn" href="https://github.com/LucasYanzy/afterimage">★ GitHub</a></div>
+</section>
+<footer><div class="wrap"><span>Afterimage · MIT · <a href="https://github.com/LucasYanzy/afterimage">GitHub</a> · <span lang="en">by the maker of</span><span lang="zh">作者的另一个项目：</span> <a href="https://lucasyanzy.github.io/glowbar/">Glowbar</a></span><span><span lang="en">Not affiliated with Anthropic or OpenAI.</span><span lang="zh">与 Anthropic、OpenAI 无关联。</span></span></div></footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const zh = () => document.body.dataset.lang === 'zh';
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let run = 0;
+  async function play() {
+    const id = ++run;
+    const ok = () => id === run;
+    // Reset.
+    document.querySelectorAll('[data-old]').forEach(m => m.classList.remove('gone'));
+    ['summary', 'notice', 'restored'].forEach(k => $(k).classList.remove('show'));
+    $('ask').style.display = 'none';
+    $('cardEmpty').style.display = ''; $('cardBody').style.display = 'none';
+    document.querySelectorAll('.turn').forEach(t => t.classList.remove('sel', 'hide'));
+    $('restoreBtn').classList.remove('on'); $('search').value = '';
+    if (reduced) { finalState(); return; }
+    await wait(1600); if (!ok()) return;
+    // Compaction: old turns fade into a summary.
+    for (const m of document.querySelectorAll('[data-old]')) { m.classList.add('gone'); await wait(160); }
+    $('summary').classList.add('show'); await wait(900); if (!ok()) return;
+    $('notice').classList.add('show'); await wait(1100); if (!ok()) return;
+    $('cardEmpty').style.display = 'none'; $('cardBody').style.display = ''; await wait(900); if (!ok()) return;
+    $('ask').style.display = ''; await wait(900); if (!ok()) return;
+    // Type a search.
+    const q = zh() ? '迁移 报错' : 'migration error';
+    for (let i = 1; i <= q.length; i++) { $('search').value = q.slice(0, i); filter(q.slice(0, i)); await wait(70); if (!ok()) return; }
+    await wait(500);
+    document.querySelector('.turn:not(.hide)').classList.add('sel'); $('restoreBtn').classList.add('on'); await wait(900); if (!ok()) return;
+    $('restored').classList.add('show');
+  }
+  function filter(q) {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    document.querySelectorAll('.turn').forEach(t => t.classList.toggle('hide', !words.every(w => t.dataset.k.includes(w))));
+  }
+  function finalState() {
+    document.querySelectorAll('[data-old]').forEach(m => m.classList.add('gone'));
+    ['summary', 'notice', 'restored'].forEach(k => $(k).classList.add('show'));
+    $('ask').style.display = ''; $('cardEmpty').style.display = 'none'; $('cardBody').style.display = '';
+  }
+  $('replay').addEventListener('click', play);
+  document.querySelectorAll('[data-lang-set]').forEach(b => b.addEventListener('click', () => {
+    document.body.dataset.lang = b.dataset.langSet; document.documentElement.lang = b.dataset.langSet === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('[data-lang-set]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $('search').placeholder = zh() ? '搜索被压缩掉的内容…' : 'Search what compaction dropped…';
+  }));
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    document.querySelectorAll('[data-panel]').forEach(p => p.classList.toggle('on', p.dataset.panel === b.dataset.tab));
+  }));
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    await navigator.clipboard?.writeText(b.parentElement.firstChild.textContent.trim()).catch(() => {});
+    b.textContent = zh() ? '已复制' : 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1400);
+  }));
+  if ((navigator.language || '').toLowerCase().startsWith('zh')) document.querySelector('[data-lang-set="zh"]').click();
+  $('search').placeholder = zh() ? '搜索被压缩掉的内容…' : 'Search what compaction dropped…';
+  play();
+  setInterval(() => { if (!document.hidden) play(); }, 16000);
+})();
+</script>
+</body>
+</html>
