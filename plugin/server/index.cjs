@@ -8,7 +8,7 @@ const path = require('node:path');
 const transcripts = require('./transcripts.cjs');
 const session = require('./session.cjs');
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const CARD_URI = 'ui://afterimage/browser';
 const CARD_MIME = 'text/html;profile=mcp-app';
 const RESTORE_BUDGET = 30_000;   // characters returned by one restore
@@ -78,6 +78,8 @@ function snippet(turn, terms, width = 160) {
 
 // ---- Tool bodies ---------------------------------------------------------
 
+const LIST_MAX = 40;
+
 function overview(args) {
   const s = current(args);
   const pins = session.pins(s.id);
@@ -89,8 +91,15 @@ function overview(args) {
     for (const ch of s.chapters.filter(c => c.compaction)) {
       const c = ch.compaction;
       lines.push('', `Compaction ${ch.index + 1} · ${when(c.at)} · ${c.trigger || 'auto'} · ${tokens(c.preTokens)} → ${tokens(c.postTokens)} tokens · ${ch.turns.length} turns summarized`);
-      for (const t of ch.turns.slice(0, 40)) lines.push(`  #${t.n} ${transcripts.preview(t)}`);
-      if (ch.turns.length > 40) lines.push(`  …and ${ch.turns.length - 40} more (search to find them)`);
+      // Long lists keep the start and, above all, the end: the turns right
+      // before a compaction are usually the ones people want back.
+      const [head, tail] = ch.turns.length > LIST_MAX ? [8, LIST_MAX - 8] : [ch.turns.length, 0];
+      for (const t of ch.turns.slice(0, head)) lines.push(`  #${t.n} ${transcripts.preview(t)}`);
+      if (tail) {
+        const hidden = ch.turns.slice(head, ch.turns.length - tail);
+        lines.push(`  … ${hidden.length} more, #${hidden[0].n}–#${hidden[hidden.length - 1].n} (search or restore by number) …`);
+        for (const t of ch.turns.slice(-tail)) lines.push(`  #${t.n} ${transcripts.preview(t)}`);
+      }
     }
   }
   if (pins.length) {

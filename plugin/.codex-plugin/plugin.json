@@ -1,6 +1,6 @@
 {
   "name": "afterimage",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "See what compaction summarized away in this Codex conversation, search it, and bring the original turns back.",
   "author": { "name": "LucasYanzy" },
   "skills": "./skills/",

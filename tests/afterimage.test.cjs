@@ -194,3 +194,22 @@ test('Session: the server finds the transcript a hook registered for the same ho
   delete process.env.AFTERIMAGE_TRANSCRIPT;
   assert.equal(session.resolve({ pid: 424242 }), fork);
 });
+
+test('MCP: a long overview keeps the turns right before the compaction', () => {
+  const long = path.join(projects, 'long-session.jsonl');
+  const rows = [{ type: 'file-history-snapshot' }];
+  for (let i = 1; i <= 50; i++) rows.push(user(`lu${i}`, `Request number ${i}`), assistant(`la${i}`, `Answer ${i}`));
+  rows.push({ ...boundary({ ...META, preservedMessages: undefined }), logicalParentUuid: 'la50' });
+  rows.push(user('lu51', 'After the compaction'));
+  fs.writeFileSync(long, jsonl(rows));
+  process.env.AFTERIMAGE_TRANSCRIPT = long;
+  const text = textOf(call('afterimage_overview', { conversation: 'current' }));
+  assert.match(text, /50 turns summarized/);
+  assert.match(text, /#1 Request number 1\n/);
+  assert.match(text, /#8 Request number 8\n/);
+  assert.doesNotMatch(text, /#9 Request number 9\n/);
+  assert.match(text, /… 10 more, #9–#18/);
+  assert.match(text, /#19 Request number 19\n/);
+  assert.match(text, /#50 Request number 50\n/);
+  process.env.AFTERIMAGE_TRANSCRIPT = original;
+});
