@@ -98,6 +98,7 @@ test('MCP: initialize, list tools and the card resource', () => {
   assert.deepEqual(names, ['afterimage_overview', 'afterimage_search', 'afterimage_restore', 'afterimage_pin', 'afterimage_unpin', 'afterimage_browse', 'afterimage_card']);
   const card = server.handle({ jsonrpc: '2.0', id: 3, method: 'resources/read', params: { uri: 'ui://afterimage/browser' } }).result.contents[0];
   assert.equal(card.mimeType, 'text/html;profile=mcp-app');
+  assert.deepEqual(card._meta.ui.csp, {});
   assert.match(card.text, /ui\/initialize/);
   assert.equal(server.handle({ jsonrpc: '2.0', method: 'notifications/initialized' }), null);
 });
@@ -172,12 +173,19 @@ test('A conversation that never compacted can browse the most recent compacted o
   fs.writeFileSync(fresh, jsonl([user('f1', 'hello')]));
   process.env.CLAUDE_CONFIG_DIR = tmp;
   process.env.AFTERIMAGE_TRANSCRIPT = fresh;
-  assert.match(textOf(call('afterimage_overview')), /No compaction has happened/);
-  const snap = call('afterimage_browse', { conversation: 'recent' })._meta.snapshot;
+  // Asked for this conversation only, it has nothing to show…
+  assert.match(textOf(call('afterimage_overview', { conversation: 'current' })), /No compaction has happened/);
+  // …so by default it shows the most recent compacted conversation, and says so.
+  assert.match(textOf(call('afterimage_overview')), /most recent compacted conversation, not this one/);
+  const snap = call('afterimage_browse')._meta.snapshot;
   assert.equal(snap.conversation, 'recent');
   assert.equal(snap.other, true);
   assert.ok(snap.compactions.length >= 1);
-  assert.match(textOf(call('afterimage_overview', { conversation: 'recent' })), /most recent compacted conversation, not this one/);
+  // Restoring by number reads the same conversation the list came from.
+  assert.match(textOf(call('afterimage_restore', { turns: '1' })), /Turn #1/);
+  // Pins always belong to this conversation, never the other one.
+  call('afterimage_pin', { text: 'only here' });
+  assert.deepEqual(session.pins('zz-fresh').map(p => p.text), ['only here']);
   delete process.env.CLAUDE_CONFIG_DIR;
 });
 
