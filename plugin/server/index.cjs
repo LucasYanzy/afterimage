@@ -8,7 +8,7 @@ const path = require('node:path');
 const transcripts = require('./transcripts.cjs');
 const session = require('./session.cjs');
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const CARD_URI = 'ui://afterimage/browser';
 const CARD_MIME = 'text/html;profile=mcp-app';
 const RESTORE_BUDGET = 30_000;   // characters returned by one restore
@@ -17,9 +17,27 @@ const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 // ---- Helpers ---------------------------------------------------------------
 
 function current(args = {}) {
-  const file = session.resolve({ transcript: args.transcript });
-  if (!file) throw new Error('No transcript found for this conversation yet. Send a message first, then try again.');
-  return transcripts.load(file);
+  const here = session.resolve({ transcript: args.transcript });
+  if (args.conversation === 'recent') {
+    const file = session.recentCompacted({ exclude: undefined });
+    if (!file) throw new Error('No compacted conversation found on this machine yet.');
+    const s = transcripts.load(file);
+    s.other = file !== here;
+    return s;
+  }
+  if (!here) throw new Error('No transcript found for this conversation yet. Send a message first, then try again.');
+  return transcripts.load(here);
+}
+
+// A short name for a conversation: its custom title, else its first request.
+function titleOf(s) {
+  try {
+    const text = fs.readFileSync(s.file, 'utf8');
+    const m = text.match(/"customTitle":"((?:[^"\\]|\\.)*)"/g);
+    if (m) return JSON.parse('{' + m[m.length - 1] + '}').customTitle;
+  } catch { /* fall through */ }
+  const first = transcripts.turnsOf(s)[0];
+  return first ? transcripts.preview(first, 60) : path.basename(s.file);
 }
 
 const when = iso => (iso ? new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'unknown time');
@@ -55,7 +73,7 @@ function snippet(turn, terms, width = 160) {
 function overview(args) {
   const s = current(args);
   const pins = session.pins(s.id);
-  const lines = [`Afterimage · ${s.host === 'codex' ? 'Codex' : 'Claude Code'} conversation`];
+  const lines = [`Afterimage · ${s.host === 'codex' ? 'Codex' : 'Claude Code'} conversation${s.other ? ` "${titleOf(s)}" (your most recent compacted conversation, not this one)` : ''}`];
   if (!s.compactions) {
     lines.push('No compaction has happened in this conversation yet, so nothing has been dropped.');
   } else {
@@ -150,7 +168,8 @@ function snapshot(args) {
     }),
   }));
   return { host: s.host, id: s.id, compactions, pins: session.pins(s.id),
-    live: s.chapters[s.chapters.length - 1].turns.length, version: VERSION };
+    live: s.chapters[s.chapters.length - 1].turns.length, version: VERSION,
+    conversation: args.conversation === 'recent' ? 'recent' : 'current', other: Boolean(s.other), title: titleOf(s) };
 }
 
 // ---- Tool definitions ------------------------------------------------------
@@ -158,17 +177,17 @@ function snapshot(args) {
 const readOnly = { readOnlyHint: true, openWorldHint: false };
 const TOOLS = [
   { name: 'afterimage_overview', description: 'List the compactions in this conversation and the turns each one summarized away, plus pinned items. Use when the user asks what was lost, forgotten or compacted.',
-    inputSchema: { type: 'object', additionalProperties: false, properties: {} }, annotations: readOnly, run: overview },
+    inputSchema: { type: 'object', additionalProperties: false, properties: { conversation: { type: 'string', enum: ['current', 'recent'], description: 'current (default) or recent: the most recent compacted conversation, for when this one has not been compacted' } } }, annotations: readOnly, run: overview },
   { name: 'afterimage_search', description: 'Search the original text of turns that compaction summarized away (user messages, assistant replies, errors, tool names). Use when the user refers to something discussed before compaction.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['query'], properties: {
       query: { type: 'string', description: 'Words to look for; all must appear' },
       limit: { type: 'integer', minimum: 1, maximum: 25 },
-      include_live: { type: 'boolean', description: 'Also search turns still in context' } } },
+      include_live: { type: 'boolean', description: 'Also search turns still in context' }, conversation: { type: 'string', enum: ['current', 'recent'], description: 'current (default) or recent: the most recent compacted conversation, for when this one has not been compacted' } } },
     annotations: readOnly, run: search },
   { name: 'afterimage_restore', description: 'Bring turns back verbatim into this conversation from the local transcript, by number (from overview or search). Use when the user wants the original wording, a command, an error or code that compaction dropped.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['turns'], properties: {
       turns: { type: 'string', description: 'Turn numbers, e.g. "12-15" or "12,14,20"' },
-      max_chars: { type: 'integer', minimum: 2000, maximum: RESTORE_BUDGET } } },
+      max_chars: { type: 'integer', minimum: 2000, maximum: RESTORE_BUDGET }, conversation: { type: 'string', enum: ['current', 'recent'], description: 'current (default) or recent: the most recent compacted conversation, for when this one has not been compacted' } } },
     annotations: readOnly, run: restore },
   { name: 'afterimage_pin', description: 'Pin a short fact or decision so compaction keeps it and it is re-added after compaction. Use only when the user asks to pin, keep or not forget something.',
     inputSchema: { type: 'object', additionalProperties: false, required: ['text'], properties: { text: { type: 'string', maxLength: 2000 } } },
@@ -177,11 +196,11 @@ const TOOLS = [
     inputSchema: { type: 'object', additionalProperties: false, required: ['id'], properties: { id: { type: 'integer' } } },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }, run: unpin },
   { name: 'afterimage_browse', description: 'Open the Afterimage card to browse, search and restore compacted turns. Use when the user asks to see or browse what compaction dropped.',
-    inputSchema: { type: 'object', additionalProperties: false, properties: {} }, annotations: readOnly,
+    inputSchema: { type: 'object', additionalProperties: false, properties: { conversation: { type: 'string', enum: ['current', 'recent'], description: 'current (default) or recent: the most recent compacted conversation, for when this one has not been compacted' } } }, annotations: readOnly,
     _meta: { ui: { resourceUri: CARD_URI, visibility: ['model'] } },
     run: args => ({ text: overview(args), meta: { snapshot: snapshot(args) } }) },
   { name: 'afterimage_card', description: 'Refresh the Afterimage card. Called by the card itself.',
-    inputSchema: { type: 'object', additionalProperties: false, properties: {} }, annotations: readOnly,
+    inputSchema: { type: 'object', additionalProperties: false, properties: { conversation: { type: 'string', enum: ['current', 'recent'], description: 'current (default) or recent: the most recent compacted conversation, for when this one has not been compacted' } } }, annotations: readOnly,
     _meta: { ui: { visibility: ['app'] } },
     run: args => ({ text: 'ok', meta: { snapshot: snapshot(args) } }) },
 ];

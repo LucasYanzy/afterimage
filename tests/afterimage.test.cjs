@@ -157,12 +157,28 @@ test('Hooks: PreCompact hands pins to the compactor; SessionStart after compacti
   assert.match(out.hookSpecificOutput.additionalContext, /summarized 2 earlier turns \(#1–#2\)/);
   assert.match(out.hookSpecificOutput.additionalContext, /afterimage_search/);
   assert.match(out.hookSpecificOutput.additionalContext, /Never commit \.env/);
+  // The person sees a one-line note too.
+  assert.match(out.systemMessage, /\/afterimage/);
   // A plain prompt only registers the session and says nothing.
   const prompt = runHook('codex', { hook_event_name: 'UserPromptSubmit', session_id: 'codex-thread-1', transcript_path: codexFile });
   assert.equal(prompt.stdout, '');
   // Broken input never fails the hook.
   const broken = spawnSync(process.execPath, [path.join(root, 'hooks', 'hook.cjs'), 'claude'], { input: 'not json', encoding: 'utf8' });
   assert.equal(broken.status, 0);
+});
+
+test('A conversation that never compacted can browse the most recent compacted one', () => {
+  const fresh = path.join(tmp, 'projects', '-work-app', 'zz-fresh.jsonl');
+  fs.writeFileSync(fresh, jsonl([user('f1', 'hello')]));
+  process.env.CLAUDE_CONFIG_DIR = tmp;
+  process.env.AFTERIMAGE_TRANSCRIPT = fresh;
+  assert.match(textOf(call('afterimage_overview')), /No compaction has happened/);
+  const snap = call('afterimage_browse', { conversation: 'recent' })._meta.snapshot;
+  assert.equal(snap.conversation, 'recent');
+  assert.equal(snap.other, true);
+  assert.ok(snap.compactions.length >= 1);
+  assert.match(textOf(call('afterimage_overview', { conversation: 'recent' })), /most recent compacted conversation, not this one/);
+  delete process.env.CLAUDE_CONFIG_DIR;
 });
 
 test('Session: the server finds the transcript a hook registered for the same host process', () => {

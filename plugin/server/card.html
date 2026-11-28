@@ -63,7 +63,8 @@ const T = zh ? {
   chapter: (i, at, trig, pre, post, n) => [`第 ${i} 次压缩`, `${at} · ${trig} · ${pre} → ${post} tokens · ${n} 轮`],
   user: "你", assistant: "助手", tools: "工具", errors: "报错", pins: "已钉住（压缩时保留）",
   sent: "已请求找回，原文会出现在对话里。", copy: "当前版本不能从卡片直接发送。复制下面这句发给对话即可：",
-  hint: "勾选要找回的轮次，或点开查看全文。", ask: turns => `用 Afterimage 找回这些轮次的原文：${turns}（调用 afterimage_restore）。`,
+  hint: "勾选要找回的轮次，或点开查看全文。", ask: (turns, recent) => `用 Afterimage 找回这些轮次的原文：${turns}（调用 afterimage_restore${recent ? '，conversation 设为 recent' : ''}）。`,
+  other: t => `正在看：${t}（最近一次被压缩的会话，不是当前这个）`,
   unpin: id => `用 Afterimage 取消钉住第 ${id} 条（调用 afterimage_unpin）。`, remove: "取消钉住",
 } : {
   search: "Search what compaction dropped…", refresh: "Refresh", clear: "Clear", restore: n => `Restore ${n} selected`,
@@ -72,7 +73,8 @@ const T = zh ? {
   chapter: (i, at, trig, pre, post, n) => [`Compaction ${i}`, `${at} · ${trig} · ${pre} → ${post} tokens · ${n} turns`],
   user: "You", assistant: "Assistant", tools: "tools", errors: "errors", pins: "Pinned (kept through compaction)",
   sent: "Restore requested; the original turns will appear in the chat.", copy: "This build can't send from the card. Copy this into the chat:",
-  hint: "Select turns to restore, or open one to read it.", ask: turns => `Use Afterimage to restore turns ${turns} verbatim (call afterimage_restore).`,
+  hint: "Select turns to restore, or open one to read it.", ask: (turns, recent) => `Use Afterimage to restore turns ${turns} verbatim (call afterimage_restore${recent ? ' with conversation "recent"' : ''}).`,
+  other: t => `Showing: ${t} (your most recent compacted conversation, not this one)`,
   unpin: id => `Use Afterimage to remove pin ${id} (call afterimage_unpin).`, remove: "Unpin",
 };
 const $ = id => document.getElementById(id);
@@ -125,7 +127,7 @@ function render() {
   const list = $("list");
   if (!snap) { list.innerHTML = `<div class="empty">${T.loading}</div>`; return; }
   const total = snap.compactions.reduce((a, c) => a + c.turns.length, 0);
-  $("sub").textContent = T.sub(snap.compactions.length, total, snap.live);
+  $("sub").textContent = (snap.other ? T.other(snap.title) + " · " : "") + T.sub(snap.compactions.length, total, snap.live);
   if (!snap.compactions.length) { list.innerHTML = `<div class="empty">${T.none}</div>`; return; }
   const terms = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
   const match = t => terms.every(w => (t.user + " " + t.assistant).toLowerCase().includes(w));
@@ -159,9 +161,9 @@ $("list").addEventListener("click", e => {
 });
 $("q").addEventListener("input", render);
 $("clear").addEventListener("click", () => { selected.clear(); $("q").value = ""; $("note").textContent = ""; render(); });
-$("restore").addEventListener("click", () => ask(T.ask([...selected].sort((a, b) => a - b).join(","))));
+$("restore").addEventListener("click", () => ask(T.ask([...selected].sort((a, b) => a - b).join(","), snap?.conversation === "recent")));
 $("refresh").addEventListener("click", async () => {
-  try { const r = await request("tools/call", { name: "afterimage_card", arguments: {} }); if (r?._meta?.snapshot) { snap = r._meta.snapshot; render(); } } catch {}
+  try { const r = await request("tools/call", { name: "afterimage_card", arguments: snap?.conversation === "recent" ? { conversation: "recent" } : {} }); if (r?._meta?.snapshot) { snap = r._meta.snapshot; render(); } } catch {}
 });
 render();
 </script>

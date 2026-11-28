@@ -84,6 +84,31 @@ function resolve({ transcript, pid = process.ppid, cwd = process.cwd() } = {}) {
   }));
 }
 
+/**
+ * The newest transcript with at least one compaction: this folder's first,
+ * then any project. For "what did my last long session lose?" from a new one.
+ */
+function recentCompacted({ cwd = process.cwd(), exclude } = {}) {
+  const marker = '"subtype":"compact_boundary"';
+  const hasCompaction = f => {
+    try { return fs.readFileSync(f, 'utf8').includes(marker); } catch { return false; }
+  };
+  const pick = files => {
+    const sorted = files.filter(f => f !== exclude).map(f => { try { return [f, fs.statSync(f).mtimeMs]; } catch { return [f, 0]; } })
+      .sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    return sorted.slice(0, 60).find(hasCompaction) || null;
+  };
+  const local = pick(walk(path.join(claudeProjects(), claudeFolder(cwd)), 0, []));
+  if (local) return local;
+  const everywhere = pick(walk(claudeProjects(), 1, []));
+  if (everywhere) return everywhere;
+  const codexDir = path.join(process.env.CODEX_HOME || path.join(os.homedir(), '.codex'), 'sessions');
+  const codexMarker = '"type":"compacted"';
+  return walk(codexDir, 3, []).map(f => { try { return [f, fs.statSync(f).mtimeMs]; } catch { return [f, 0]; } })
+    .sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 60)
+    .find(f => { try { return fs.readFileSync(f, 'utf8').includes(codexMarker); } catch { return false; } }) || null;
+}
+
 // ---- Pins -------------------------------------------------------------
 
 const pinFile = sessionId => path.join(HOME(), 'pins', `${String(sessionId).replace(/[^a-zA-Z0-9_-]/g, '_')}.json`);
@@ -109,4 +134,4 @@ function removePin(sessionId, id) {
   return list;
 }
 
-module.exports = { register, resolve, pins, addPin, removePin, claudeFolder, HOME };
+module.exports = { register, resolve, recentCompacted, pins, addPin, removePin, claudeFolder, HOME };

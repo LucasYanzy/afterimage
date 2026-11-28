@@ -50,7 +50,14 @@ function main() {
     }
     if (pins.length) parts.push('Pinned by the user (keep honoring these):\n' + pinsBlock(pins));
     if (parts.length) {
-      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: parts.join('\n\n') } }));
+      // systemMessage is shown to the person; additionalContext goes to the model.
+      const zh = (Intl.DateTimeFormat().resolvedOptions().locale || '').toLowerCase().startsWith('zh');
+      const note = last && last.turns.length
+        ? (zh ? `Afterimage：刚才的压缩总结掉了 ${last.turns.length} 轮，原文还在。输入 /afterimage 查看和找回。`
+          : `Afterimage: compaction just summarized ${last.turns.length} turns. Their originals are kept; type /afterimage to see or restore them.`)
+        : undefined;
+      process.stdout.write(JSON.stringify({ ...(note ? { systemMessage: note } : {}),
+        hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: parts.join('\n\n') } }));
     }
   }
 }

@@ -2,6 +2,6 @@
   "name": "afterimage",
   "description": "Afterimage: recover what Claude Code and Codex compaction summarized away.",
   "owner": { "name": "LucasYanzy", "url": "https://github.com/LucasYanzy" },
-  "plugins": [{ "name": "afterimage", "source": "./plugin", "version": "0.1.0",
+  "plugins": [{ "name": "afterimage", "source": "./plugin", "version": "0.1.1",
     "description": "See what compaction dropped, search it, restore the original turns, pin what must survive." }]
 }
