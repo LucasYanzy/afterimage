@@ -1,0 +1,8 @@
+{
+  "description": "Afterimage: note the current transcript, keep pins through compaction, and point to recoverable turns afterwards",
+  "hooks": {
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "exec node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.cjs\" claude", "timeout": 5 }] }],
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "exec node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.cjs\" claude", "timeout": 10 }] }],
+    "PreCompact": [{ "hooks": [{ "type": "command", "command": "exec node \"${CLAUDE_PLUGIN_ROOT}/hooks/hook.cjs\" claude", "timeout": 10 }] }]
+  }
+}

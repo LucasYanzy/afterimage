@@ -1,0 +1,6 @@
+{
+  "name": "afterimage",
+  "interface": { "displayName": "Afterimage" },
+  "plugins": [{ "name": "afterimage", "source": { "source": "local", "path": "./plugin" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" }, "category": "Productivity" }]
+}

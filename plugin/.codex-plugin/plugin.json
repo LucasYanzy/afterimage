@@ -1,0 +1,18 @@
+{
+  "name": "afterimage",
+  "version": "0.1.0",
+  "description": "See what compaction summarized away in this Codex conversation, search it, and bring the original turns back.",
+  "author": { "name": "LucasYanzy" },
+  "skills": "./skills/",
+  "hooks": "./hooks/codex.json",
+  "mcpServers": "./codex.mcp.json",
+  "requires_local_executor": true,
+  "interface": {
+    "displayName": "Afterimage",
+    "shortDescription": "Recover what compaction dropped",
+    "longDescription": "Lists each compaction in the current conversation, searches the original turns it summarized away, restores them verbatim, and keeps pinned decisions through compaction. Reads local transcripts only.",
+    "developerName": "LucasYanzy",
+    "category": "Productivity",
+    "defaultPrompt": ["What did compaction drop from this conversation?"]
+  }
+}

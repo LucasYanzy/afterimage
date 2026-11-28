@@ -1,0 +1,12 @@
+{
+  "name": "afterimage",
+  "version": "0.1.0",
+  "description": "See what compaction summarized away, search it, and bring the original turns back. Pin what must survive. 找回被压缩掉的原文。",
+  "author": { "name": "LucasYanzy", "url": "https://github.com/LucasYanzy" },
+  "homepage": "https://lucasyanzy.github.io/afterimage/",
+  "repository": "https://github.com/LucasYanzy/afterimage",
+  "license": "MIT",
+  "keywords": ["compaction", "context", "memory", "transcript", "recall", "codex"],
+  "mcpServers": "./.claude-mcp.json",
+  "hooks": "./hooks/hooks.json"
+}
