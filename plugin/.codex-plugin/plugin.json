@@ -2,7 +2,21 @@
   "name": "afterimage",
   "version": "0.2.1",
   "description": "See what compaction summarized away in this Codex conversation, search it, and bring the original turns back.",
-  "author": { "name": "LucasYanzy" },
+  "author": {
+    "name": "LucasYanzy",
+    "url": "https://github.com/LucasYanzy"
+  },
+  "homepage": "https://lucasyanzy.github.io/afterimage/",
+  "repository": "https://github.com/LucasYanzy/afterimage",
+  "license": "MIT",
+  "keywords": [
+    "compaction",
+    "context",
+    "memory",
+    "transcript",
+    "recall",
+    "codex"
+  ],
   "skills": "./skills/",
   "hooks": "./hooks/codex.json",
   "mcpServers": "./codex.mcp.json",
@@ -13,6 +27,21 @@
     "longDescription": "Lists each compaction in the current conversation, searches the original turns it summarized away, restores them verbatim, and keeps pinned decisions through compaction. Reads local transcripts only.",
     "developerName": "LucasYanzy",
     "category": "Productivity",
-    "defaultPrompt": ["What did compaction drop from this conversation?"]
+    "defaultPrompt": [
+      "What did compaction drop from this conversation?"
+    ],
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://lucasyanzy.github.io/afterimage/",
+    "privacyPolicyURL": "https://lucasyanzy.github.io/afterimage/privacy.html",
+    "termsOfServiceURL": "https://github.com/LucasYanzy/afterimage/blob/main/LICENSE",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg",
+    "screenshots": [
+      "./assets/screenshot.png"
+    ]
   }
 }

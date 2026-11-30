@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterimage · Privacy</title>
+<style>
+  :root { --bg: #0f0e17; --panel: #1d1b28; --line: #34304a; --text: #f3f1fb; --dim: #bdb7d3; --accent: #a596ff;
+    --font: "Inter", ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 var(--font); -webkit-font-smoothing: antialiased; }
+  main { max-width: 680px; margin: 0 auto; padding: 56px 24px 72px; }
+  h1 { font-size: 30px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 36px 0 8px; }
+  p, li { color: var(--dim); } strong { color: var(--text); }
+  a { color: var(--accent); } code { font-family: var(--mono); font-size: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; color: var(--text); }
+  .date { color: var(--dim); font-size: 14px; margin: 0 0 28px; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>Afterimage privacy</h1>
+<p class="date">Last updated 2026-11-29</p>
+<p><strong>Afterimage collects nothing and sends nothing anywhere.</strong> It has no servers, no analytics, no telemetry, and needs no account or API key.</p>
+<h2>What it reads</h2>
+<ul>
+<li>The conversation transcripts Claude Code and Codex already keep on your computer: <code>~/.claude/projects/</code> and <code>~/.codex/sessions/</code>. Only the current conversation, and only when you ask (for example <code>/afterimage</code>).</li>
+</ul>
+<h2>What it stores</h2>
+<ul>
+<li>Notes you pin, in <code>~/.afterimage/</code> (readable only by your user account).</li>
+<li>It never edits or deletes your transcripts.</li>
+</ul>
+<h2>Network</h2>
+<p>None. Afterimage makes no network requests of any kind.</p>
+<h2>Removing it</h2>
+<p>Uninstall the plugin, then delete <code>~/.afterimage</code> if you want the local files gone too.</p>
+<p>Questions: <a href="https://github.com/LucasYanzy/afterimage/issues">open an issue</a>.</p>
+<hr>
+<h1 lang="zh-CN" style="font-size:24px">隐私说明</h1>
+<p lang="zh-CN"><strong>Afterimage 不收集、不上传任何数据。</strong>没有服务器、没有统计、没有遥测，不需要账号或 API 密钥。它只在你要求时读取 Claude Code 和 Codex 本来就保存在本机的会话记录（<code>~/.claude/projects/</code>、<code>~/.codex/sessions/</code>），钉住的笔记存在 <code>~/.afterimage/</code>。不联网，不修改也不删除你的会话记录。</p>
+<p><a href="./">← Afterimage</a> · <a href="https://github.com/LucasYanzy/afterimage">GitHub</a> · <a href="https://github.com/LucasYanzy/afterimage/blob/main/LICENSE">License (MIT)</a></p>
+</main>
+</body>
+</html>
